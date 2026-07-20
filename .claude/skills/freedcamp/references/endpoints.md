@@ -377,6 +377,11 @@ to the end regardless of direction. Other list endpoints support at least
 `project_id` + `limit`/`offset`; not all support the full task filter grammar —
 fetch a small page and inspect before relying on a filter.
 
+> ⚠️ **Invalid filter/order values can trigger a throttle penalty.** Passing a
+> bad `status[]` code, an unknown filter key, or `desc` instead of `dsc` doesn't
+> just error — it can get you rate-limited. Validate values against this doc
+> before firing large or repeated reads.
+
 > ⚠️ One client uses a `filter[status][]` / `filter[assigned_to_id][]` prefix
 > instead of the bare `status[]` shown above. The bare form is the more widely
 > documented one; if a filter seems ignored, try the `filter[...]` variant.

@@ -83,12 +83,43 @@ python3 scripts/fc.py delete /tasks/98765
 python3 scripts/fc.py post /files --data '{"project_id":123}' --file ./spec.pdf
 
 # Fully explicit form (any HTTP method)
-python3 scripts/fc.py request GET /users/current
+python3 scripts/fc.py request GET /sessions/current
 ```
 
 Flags: `--data '<json>'` (the request body, sent as Freedcamp's `data` form
 field — **not** a raw JSON body), `--query k=v` (repeatable), `--file <path>`
-(uploads), `--raw` (skip pretty-printing).
+(uploads), `--raw` (skip pretty-printing). Single calls auto-retry transient
+5xx/429 failures.
+
+## Bulk & high-volume work
+
+Freedcamp has **no native batch endpoint** — every item is its own request — so
+for volume the script loops efficiently, concurrently, and safely. Two commands:
+
+```bash
+# Read EVERYTHING past the 200-item page cap (loops offset, merges pages)
+python3 scripts/fc.py paginate GET /tasks --query project_id=123 > tasks.json
+python3 scripts/fc.py get-all /issues --query project_id=123          # GET-assumed alias
+
+# Write many items concurrently, with retries and a per-item result log
+python3 scripts/fc.py bulk create /tasks --input new_tasks.jsonl --dry-run   # preview first!
+python3 scripts/fc.py bulk create /tasks --input new_tasks.jsonl --output results.jsonl
+python3 scripts/fc.py bulk update /tasks --input updates.jsonl               # rows need "id"
+python3 scripts/fc.py bulk delete /tasks --input ids.txt                     # one id per line
+```
+
+Input is a JSON array, JSONL, or (for delete) plain ids. Runs default to
+concurrency 4 with backoff-retry on 429/5xx (never on 400/401/403/404 — those
+are deterministic). **Always `--dry-run` destructive batches first**, and keep
+`--output` — it records per-item success/failure so you re-run only what failed.
+Copy-paste templates live in `examples/`. Full playbook, options, and `jq`
+recipes (e.g. "complete every open task", "reassign A→B") are in
+`references/bulk.md` — read it before any large or destructive batch.
+
+> **Throttle gotcha:** sending an *invalid* filter/order value (e.g. a bad
+> `status[]` code or `desc` instead of `dsc`) can earn a throttle penalty, so
+> validate filter values against `references/endpoints.md` before firing a big
+> read.
 
 ## Request & response conventions
 

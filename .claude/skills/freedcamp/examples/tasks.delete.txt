@@ -1,0 +1,5 @@
+# One task id per line. Blank lines and #-comments are ignored.
+# (You can also feed JSONL like {"id": 98004} if you prefer.)
+98004
+98005
+98006
