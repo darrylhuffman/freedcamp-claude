@@ -1,0 +1,14 @@
+{
+  "name": "freedcamp-marketplace",
+  "owner": {
+    "name": "darrylhuffman"
+  },
+  "description": "Freedcamp integration for Claude Code.",
+  "plugins": [
+    {
+      "name": "freedcamp",
+      "source": "./",
+      "description": "Connect Claude to the Freedcamp project-management API (v1), with auto-pagination and concurrent bulk operations."
+    }
+  ]
+}

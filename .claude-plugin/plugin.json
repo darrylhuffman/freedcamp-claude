@@ -1,0 +1,12 @@
+{
+  "name": "freedcamp",
+  "description": "Connect Claude to the Freedcamp project-management API (v1): read/write projects, tasks, milestones, discussions, time, files, calendar, issues, and comments — with signed requests, auto-pagination, and concurrent bulk operations.",
+  "version": "1.0.0",
+  "author": {
+    "name": "darrylhuffman"
+  },
+  "homepage": "https://github.com/darrylhuffman/freedcamp-claude",
+  "repository": "https://github.com/darrylhuffman/freedcamp-claude",
+  "license": "MIT",
+  "keywords": ["freedcamp", "project-management", "tasks", "api", "productivity"]
+}
